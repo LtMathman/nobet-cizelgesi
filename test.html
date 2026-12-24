@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="tr">
+<meta charset="utf-8">
+<title>Motor testleri</title>
+<pre id="out"></pre>
+<script src="scheduler.js"></script>
+<script>
+  // test.js'i Node olmadan çalıştırmak için küçük karşılıklar
+  const out = document.getElementById('out');
+  const write = (...a) => { out.textContent += a.join(' ') + '\n'; };
+  console.log = write;
+  window.onerror = m => write('HATA: ' + m);
+  window.require = name => {
+    if (name !== 'assert') return window.Scheduler;
+    const f = (ok, m) => { if (!ok) throw new Error(m || 'assert'); };
+    f.strictEqual = (a, b, m) => f(a === b, (m || '') + ' beklenen ' + b + ', gelen ' + a);
+    return f;
+  };
+</script>
+<script src="test.js"></script>
+</html>

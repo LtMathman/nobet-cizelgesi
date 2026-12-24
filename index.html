@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nöbet Çizelgesi</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="month">
+    <button id="prev" class="icon" aria-label="Önceki ay">‹</button>
+    <h1 id="title"></h1>
+    <button id="next" class="icon" aria-label="Sonraki ay">›</button>
+  </div>
+  <nav role="tablist" aria-label="Bölümler">
+    <button role="tab" id="tab-ekip" aria-controls="ekip">Hemşireler</button>
+    <button role="tab" id="tab-talep" aria-controls="talep">İzin ve talepler</button>
+    <button role="tab" id="tab-cizelge" aria-controls="cizelge">Çizelge</button>
+    <button role="tab" id="tab-ozet" aria-controls="ozet">Yıllık özet</button>
+  </nav>
+</header>
+
+<main>
+  <section id="ekip" role="tabpanel" aria-labelledby="tab-ekip" hidden>
+    <div class="cols">
+      <div>
+        <h2>Serviste çalışanlar</h2>
+        <div class="row">
+          <label>Hemşire sayısı
+            <input id="count" type="number" min="1" max="60" inputmode="numeric">
+          </label>
+          <label class="grow">Servis adı
+            <input id="ward" type="text" maxlength="60" placeholder="İsteğe bağlı">
+          </label>
+        </div>
+        <table class="list">
+          <thead><tr><th></th><th>Ad soyad</th><th>Çalışma şekli</th><th>Önceki ayki son nöbeti</th><th>Özel kurallar</th><th></th></tr></thead>
+          <tbody id="nurses"></tbody>
+        </table>
+        <button id="addNurse">Hemşire ekle</button>
+      </div>
+      <div>
+        <h2>Günlük nöbetçi sayısı</h2>
+        <div class="row">
+          <label>Hafta içi <input id="needWeek" type="number" min="0" max="30" inputmode="numeric"></label>
+          <label>Hafta sonu ve tatil <input id="needEnd" type="number" min="0" max="30" inputmode="numeric"></label>
+          <label>En az deneyimli <input id="minSenior" type="number" min="0" max="30" inputmode="numeric"></label>
+        </div>
+        <p id="capacity" class="note"></p>
+        <h2>Uygulanan kurallar</h2>
+        <ul class="rules">
+          <li>Nöbetten çıkan hemşire o gün çalışmaz; iki nöbet arasında en az 1 gün boşluk olur.</li>
+          <li>Boşluğun en az 2 gün olmasına çalışılır, en fazla 4 gün hedeflenir.</li>
+          <li>İzinli ve raporlu günlere görev yazılmaz.</li>
+          <li>Talepler mümkün olduğunca karşılanır; karşılanamayanlar çizelgenin altında gösterilir.</li>
+          <li>Nöbetler ve hafta sonları eşit dağıtılır. İzinli hemşireye izni oranında az nöbet yazılır.</li>
+          <li>Son 3 ayda payından fazla nöbet tutana az, eksik tutana çok nöbet yazılarak denge sağlanır.</li>
+          <li>Zorunlu mesai, iş günü başına 8 saattir (arife 5 saat). İzin, rapor ve resmî tatil günleri düşülür.</li>
+          <li>Sürekli 8 saat çalışanlar hafta içi 08.00–16.00 çalışır, hafta sonu ve tatilde çalışmaz.</li>
+        </ul>
+        <h2>Yedek</h2>
+        <p class="note">Bilgiler yalnızca bu tarayıcıda saklanır. Başka bilgisayara taşımak için yedek alın.</p>
+        <div class="row">
+          <button id="backup">Yedek indir</button>
+          <button id="restore">Yedekten yükle</button>
+          <input id="restoreFile" type="file" accept=".json,application/json" hidden>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="talep" role="tabpanel" aria-labelledby="tab-talep" hidden>
+    <form id="entryForm" class="row panel">
+      <label>Hemşire <select id="eNurse"></select></label>
+      <label>Tür
+        <select id="eType">
+          <option value="bosluk">Boşluk talebi</option>
+          <option value="nobet">Nöbet isteği</option>
+          <option value="izin">Yıllık izin</option>
+          <option value="rapor">Rapor</option>
+          <option value="muaf">Nöbetten muaf</option>
+        </select>
+      </label>
+      <label><span id="eFromLabel">İlk gün</span> <input id="eFrom" type="date" required></label>
+      <label id="eToWrap">Son gün (dahil) <input id="eTo" type="date"></label>
+      <button class="primary">Ekle</button>
+      <p id="eHint" class="note" hidden>Gebelik, doğum sonrası veya sağlık nedeniyle nöbet tutmayanlar için. Bu tarihlerde 24 saat nöbet yazılmaz, hafta içi 08.00–16.00 mesaisi yazılır.</p>
+      <p id="eError" class="error" role="alert"></p>
+    </form>
+    <h2 id="entryTitle"></h2>
+    <div id="entries"></div>
+  </section>
+
+  <section id="cizelge" role="tabpanel" aria-labelledby="tab-cizelge" hidden>
+    <div class="row bar">
+      <button id="solve" class="primary">Çizelgeyi oluştur</button>
+      <label id="fromWrap" class="inline">Başlangıç günü <select id="fromDay"></select></label>
+      <span id="status" role="status"></span>
+      <span class="spacer"></span>
+      <button id="undo">Geri al</button>
+      <button id="clear">Temizle</button>
+      <button id="csv">Excel için indir</button>
+      <button id="print">Yazdır</button>
+    </div>
+    <h2 id="printTitle" class="print-only"></h2>
+    <div class="scroll"><table id="grid"></table></div>
+    <div class="legend">
+      <span><i class="c d24">24</i> 24 saat nöbet</span>
+      <span><i class="c d8">8</i> 08.00–16.00</span>
+      <span><i class="c izin">İ</i> Yıllık izin</span>
+      <span><i class="c rapor">R</i> Rapor</span>
+      <span class="screen"><i class="c req ok"></i> Karşılanan talep</span>
+      <span class="screen"><i class="c req no"></i> Karşılanamayan talep</span>
+      <span class="screen"><i class="c lock"></i> Elle sabitlenen</span>
+    </div>
+    <p class="note screen">Bir hücreye tıklayarak görevi elle değiştirebilirsiniz; bu hücreler yeniden oluştururken korunur. Hemşirenin adına tıklayınca kendi nöbet listesi açılır. Gün başlığına tıklayarak günü tatil veya arife yapabilirsiniz; 2027 dini bayramları işaretlidir, sonraki yıllarınkini sizin işaretlemeniz gerekir.</p>
+    <div id="issues" class="screen"></div>
+  </section>
+
+  <section id="ozet" role="tabpanel" aria-labelledby="tab-ozet" hidden>
+    <h2 id="sumTitle"></h2>
+    <p id="sumNote" class="note"></p>
+    <div id="sumTable" class="scroll"></div>
+  </section>
+</main>
+<dialog id="dialog" aria-labelledby="dtitle"></dialog>
+<div id="menu" class="menu" role="menu" hidden></div>
+
+<script src="scheduler.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
